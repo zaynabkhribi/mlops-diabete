@@ -1,7 +1,28 @@
 # Dépistage du diabète (projet MLOps)
 
-Classification binaire : la patiente est-elle diabétique ?
-Projet en binôme.
+Prédit si une patiente est diabétique à partir de 8 mesures. Projet en binôme.
+
+## La chaîne
+
+```mermaid
+flowchart LR
+  D[Données] --> T[Entraînement + MLflow] --> R[Registry] --> A[API FastAPI] --> C[Docker] --> CI[GitHub Actions / Jenkins] --> G[GHCR] --> K[Kubernetes]
+```
+
+## Lancer en local
+
+```powershell
+py -3.12 -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+python -m training.train_mlflow
+python -m registry.register_model
+python -m registry.exporter_modele
+python -m pytest -v
+docker compose -f docker/docker-compose.yml up --build
+```
+
+API : http://localhost:8000/docs, MLflow : http://localhost:5000
 
 ## Webhook Jenkins
 
