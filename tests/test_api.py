@@ -20,3 +20,16 @@ def test_predict():
     assert r.status_code == 200
     assert r.json()["diabetic"] in (0, 1)
     assert 0 <= r.json()["probability"] <= 1
+
+
+def test_champ_manquant():
+    data = {k: v for k, v in PATIENT.items() if k != "Glucose"}
+    assert client.post("/predict", json=data).status_code == 422
+
+
+def test_valeur_hors_limites():
+    assert client.post("/predict", json={**PATIENT, "Age": 200}).status_code == 422
+
+
+def test_mauvais_type():
+    assert client.post("/predict", json={**PATIENT, "BMI": "abc"}).status_code == 422
